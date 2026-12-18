@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>军师AI · 恋爱闯关</title>
+  <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🎩</div>
+      <div class="brand-text">
+        <strong>军师AI</strong>
+        <span>恋爱闯关 · 解题助手</span>
+      </div>
+    </div>
+
+    <button class="new-game-btn" id="newGameBtn">＋&nbsp; 开启新的一局</button>
+
+    <nav class="side-nav">
+      <div class="nav-label">闯关进度</div>
+      <ol class="progress-list" id="progressList">
+        <li data-step="stage">
+          <span class="step-dot"></span>
+          <div><strong>第一关 · 定位阶段</strong><small>你现在在哪一段</small></div>
+        </li>
+        <li data-step="tactic">
+          <span class="step-dot"></span>
+          <div><strong>第二关 · 选择打法</strong><small>走哪条路线</small></div>
+        </li>
+        <li data-step="battle">
+          <span class="step-dot"></span>
+          <div><strong>第三关 · 实战求解</strong><small>把回复贴回来</small></div>
+        </li>
+      </ol>
+
+      <div class="nav-label">我的战绩</div>
+      <div class="score-card">
+        <div class="score-top">
+          <span class="score-num" id="scoreNum">0</span>
+          <span class="score-unit">军师值</span>
+        </div>
+        <div class="score-bar"><div class="score-bar-fill" id="scoreBarFill"></div></div>
+        <div class="title-badge" id="titleBadge">初出茅庐</div>
+        <div class="combo-line" id="comboLine"></div>
+      </div>
+
+      <div class="nav-label">工具箱</div>
+      <button class="tool-btn" data-tool="favorites">
+        <span class="tool-ico">📚</span> 话术速查本 <span class="tool-badge" id="favCount">0</span>
+      </button>
+      <button class="tool-btn" data-tool="history">
+        <span class="tool-ico">🕐</span> 闯关历史 <span class="tool-badge" id="historyCount">0</span>
+      </button>
+      <button class="tool-btn" data-tool="ai">
+        <span class="tool-ico">🤖</span> 大模型设置
+      </button>
+      <button class="tool-btn" data-tool="help">
+        <span class="tool-ico">❓</span> 使用说明
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">课程作业原型 · v1.1</div>
+  </aside>
+
+  <!-- ============ 主聊天区 ============ -->
+  <main class="main">
+    <header class="chat-header">
+      <div class="mentor-info">
+        <div class="mentor-avatar" id="mentorAvatar">🎩</div>
+        <div class="mentor-meta">
+          <div class="mentor-name" id="mentorName">老军师</div>
+          <div class="mentor-tag" id="mentorTag">稳重可靠 · 毒舌但靠谱</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="persona-label">
+          军师人设
+          <select id="personaSelect">
+            <option value="general">🎩 老军师</option>
+            <option value="sweetie">💕 甜心姐</option>
+            <option value="blunt">⚡ 直球哥</option>
+          </select>
+        </label>
+        <button class="header-btn" id="simulateBtn" title="让系统模拟对方可能的回复">🎭 情景模拟</button>
+        <button class="header-btn primary" id="reportBtn" title="结束本局并生成诊断报告">📋 生成报告</button>
+        <span class="ai-chip" id="aiChip" title="点击设置大模型">⚙️ 本地模式</span>
+      </div>
+    </header>
+
+    <!-- 左侧留白：可点击的军师立绘 -->
+    <aside class="advisor-rail" id="advisorRail" aria-label="军师立绘互动区">
+      <div class="advisor-bubble show" id="advisorBubble" role="status" aria-live="polite">点我一下，军师给你支个招～</div>
+      <div class="advisor-deck" id="advisorDeck">
+        <button class="advisor-card is-active" type="button" data-advisor="0" aria-label="点击互动：红袖军师">
+          <img src="assets/advisor-1.webp" alt="红袖军师插画" draggable="false">
+          <span class="advisor-name">红袖军师</span>
+        </button>
+        <button class="advisor-card" type="button" data-advisor="1" aria-label="点击互动：执笔军师" hidden>
+          <img src="assets/advisor-2.webp" alt="执笔军师插画" draggable="false">
+          <span class="advisor-name">执笔军师</span>
+        </button>
+      </div>
+      <div class="advisor-tabs" role="tablist" aria-label="切换军师">
+        <button class="advisor-tab is-active" type="button" role="tab" aria-selected="true" data-advisor-tab="0">红袖军师</button>
+        <button class="advisor-tab" type="button" role="tab" aria-selected="false" data-advisor-tab="1">执笔军师</button>
+      </div>
+    </aside>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="messages" id="messages"></div>
+    </div>
+
+    <div class="input-dock" id="inputDock">
+      <div class="input-hint" id="inputHint">把对方刚回你的话，原样贴进来 →</div>
+      <div class="input-row">
+        <textarea id="userInput" rows="1" placeholder="例如：她回了一句「哦，那随便吧」……"></textarea>
+        <button class="send-btn" id="sendBtn">发送 ↵</button>
+      </div>
+      <div class="quick-replies" id="quickReplies"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ 弹窗 ============ -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">标题</h3>
+      <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 轻提示 -->
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/voices.js"></script>
+<script src="js/voices-openings.js"></script>
+<script src="js/voices-responses-general.js"></script>
+<script src="js/voices-responses-sweetie.js"></script>
+<script src="js/voices-responses-blunt.js"></script>
+<script src="js/voices-intents-a.js"></script>
+<script src="js/voices-intents-b.js"></script>
+<script src="js/voices-scenes.js"></script>
+<script src="js/voices-more.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js?v=2"></script>
+<script src="js/advisor-gallery.js?v=5"></script>
+</body>
+</html>
