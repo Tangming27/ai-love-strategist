@@ -32,7 +32,7 @@ const UI_VOICE = {
     idea: '<strong>思路：</strong>',
     say: '可以这么说：',
     afterOpening: '先发出去试试。<strong>然后把对方回你的原话贴过来</strong>——我帮你解读她的意思，再给你下一招。',
-    afterResponse: '继续把对方的回复贴过来，我帮你接着拆。聊到满意时，点右上角「📋 生成报告」收尾。',
+    afterResponse: '继续把对方的回复贴过来，我帮你接着拆。聊到满意时，点右上角「生成报告」收尾。',
     analyzeLead: '<strong>解读：</strong>'
   },
   sweetie: {
@@ -40,7 +40,7 @@ const UI_VOICE = {
     idea: '<strong>姐的思路是：</strong>',
     say: '可以这么跟她说：',
     afterOpening: '先发出去试试看嘛～ <strong>然后把对方回你的原话贴过来</strong>，姐帮你琢磨她的心思，再给你下一招。',
-    afterResponse: '继续把对方回你的话贴给姐，姐接着帮你拆～ 聊到满意时，点右上角「📋 生成报告」收个尾就好啦。',
+    afterResponse: '继续把对方回你的话贴给姐，姐接着帮你拆～ 聊到满意时，点右上角「生成报告」收个尾就好啦。',
     analyzeLead: '<strong>姐帮你品品：</strong>'
   },
   blunt: {
@@ -48,7 +48,7 @@ const UI_VOICE = {
     idea: '<strong>思路：</strong>',
     say: '这么说：',
     afterOpening: '发出去。<strong>对方回了什么，原话贴进来</strong>，我接着给招。',
-    afterResponse: '继续贴。聊够了就点右上角「📋 生成报告」。',
+    afterResponse: '继续贴。聊够了就点右上角「生成报告」。',
     analyzeLead: '<strong>解读：</strong>'
   }
 };
@@ -64,9 +64,9 @@ const dom = {
   scoreBarFill: $('scoreBarFill'), titleBadge: $('titleBadge'), comboLine: $('comboLine'),
   favCount: $('favCount'), historyCount: $('historyCount'),
   mentorAvatar: $('mentorAvatar'), mentorName: $('mentorName'), mentorTag: $('mentorTag'),
-  personaSelect: $('personaSelect'), modalBackdrop: $('modalBackdrop'),
+  personaSelect: $('personaSelect'), personaSelectIco: $('personaSelectIco'), modalBackdrop: $('modalBackdrop'),
   modalTitle: $('modalTitle'), modalBody: $('modalBody'), modalClose: $('modalClose'),
-  aiChip: $('aiChip'), toast: $('toast')
+  aiChip: $('aiChip'), aiChipText: $('aiChipText'), toast: $('toast')
 };
 
 /* ---------- 初始化 ---------- */
@@ -77,6 +77,9 @@ function init() {
   dom.toast.hidden = true;
   dom.toast.style.display = 'none';
   loadStorage();
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    if (!el.innerHTML.trim()) el.innerHTML = uiIcon(el.dataset.icon);
+  });
   renderPersona();
   updateAIStatus();
   updateSidebar();
@@ -136,7 +139,7 @@ function startGame(first = false) {
   addMentor(`${p.hello}<br><br>先告诉我：<strong>你们现在处在哪个阶段？</strong>`);
   addChoices(
     '第一关 · 选择你们当前的关系阶段',
-    STAGES.map(s => ({ id: s.id, emoji: s.emoji, name: s.name, desc: s.desc, value: s.id })),
+    STAGES.map(s => ({ id: s.id, icon: STAGE_ICONS[s.id] || 'leaf', name: s.name, desc: s.desc, value: s.id })),
     'stage', 1
   );
   updateSidebar();
@@ -149,7 +152,7 @@ function addMentor(html) {
   const row = document.createElement('div');
   row.className = 'msg mentor';
   row.innerHTML = `
-    <div class="msg-avatar">${p.emoji}</div>
+    <div class="msg-avatar persona-glyph--${state.persona}">${uiIcon(PERSONA_ICONS[state.persona] || 'fan')}</div>
     <div class="msg-content">
       <div class="msg-label">${p.name}</div>
       <div class="bubble">${html}</div>
@@ -161,7 +164,7 @@ function addUser(text) {
   const row = document.createElement('div');
   row.className = 'msg user';
   row.innerHTML = `
-    <div class="msg-avatar">😀</div>
+    <div class="msg-avatar msg-avatar--user">${uiIcon('user')}</div>
     <div class="msg-content">
       <div class="msg-label">我</div>
       <div class="bubble">${escapeHtml(text)}</div>
@@ -188,7 +191,7 @@ function addChoices(title, options, type, cols = 1) {
     const tag = opt.tag ? `<span class="choice-tag">${opt.tag}</span>` : '';
     const budget = opt.budget ? `<small style="color:var(--accent-gold);margin-top:3px">${opt.budget}</small>` : '';
     card.innerHTML = `
-      <span class="choice-ico">${opt.emoji}</span>
+      <span class="choice-ico">${uiIcon(opt.icon || 'spark')}</span>
       <span class="choice-body"><strong>${opt.name}</strong><small>${opt.desc||''}</small>${budget}</span>
       ${tag}<span class="choice-arrow">→</span>`;
     card.addEventListener('click', () => onChoice(type, opt.value, card, grid));
@@ -212,7 +215,7 @@ function onChoice(type, value, card, grid) {
     setTimeout(() => {
       addMentor(`明白了，你们在<strong>${s.name}</strong>。这个阶段的目标是「${s.goal}」。<br><br>接下来，你想走哪条<strong>打法路线</strong>？不同打法的投入和风格不一样，选一条最适合你的。`);
       addChoices('第二关 · 选择你的打法路线',
-        TACTICS.map(t => ({ id: t.id, emoji: t.emoji, name: t.name, desc: t.desc, budget: t.budget, tag: t.tag, value: t.id })),
+        TACTICS.map(t => ({ id: t.id, icon: TACTIC_ICONS[t.id] || 'crown', name: t.name, desc: t.desc, budget: t.budget, tag: t.tag, value: t.id })),
         'tactic', 2);
       state.phase = 'tactic'; updateSidebar();
     }, 320);
@@ -296,12 +299,12 @@ function getResponse(intentId, tacticId) {
 
 /* ---------- 场景开场话术 ---------- */
 function openScenePicker() {
-  const cards = SCENE_META.map(s => `
+  const cards = SCENE_META.map((s, i) => `
     <button class="scene-btn" data-scene="${s.id}">
-      <span class="scene-emoji">${s.emoji}</span>
+      <span class="scene-num">${String(i + 1).padStart(2, '0')}</span>
       <span class="scene-info"><strong>${s.name}</strong><small>${s.desc}</small></span>
     </button>`).join('');
-  openModal('🎬 场景开场话术', `
+  openModal('场景开场话术', `
     <div class="scene-tip">选一个你现在的处境，军师按当前人设给你 3 条可以直接发的话。</div>
     <div class="scene-grid">${cards}</div>`);
   dom.modalBody.querySelectorAll('.scene-btn').forEach(b => {
@@ -344,7 +347,7 @@ function addMoveCard(line, why, label, stageName, tacticName) {
   const card = document.createElement('div');
   card.className = 'move-card';
   card.innerHTML = `
-    <div class="move-head">✨ ${label} · 军师的话术</div>
+    <div class="move-head">${uiIcon('spark')} ${label} · 军师的话术</div>
     <div class="move-text">${escapeHtml(line)}</div>
     <div class="move-why"><strong>为什么这么说：</strong>${escapeHtml(why)}</div>
     <div class="move-foot">
@@ -359,7 +362,7 @@ function addMoveCard(line, why, label, stageName, tacticName) {
     saveStorage();
     btn.classList.add('faved'); btn.textContent = '★ 已收藏';
     updateSidebar();
-    toast('已加入话术速查本 📚');
+    toast('已加入话术速查本');
   });
   state.currentMoves.push({ line, why, label, stage: stageName, tactic: tacticName });
   scrollToBottom();
@@ -380,7 +383,7 @@ function setInputMode(mode) {
       ['我们冷战三天了，她一直不回我'],
       ['她说：你人挺好的，但我们不太合适'],
       ['她问：你是不是对每个女生都这样'],
-      ['🎬 场景开场话术（12 个场景）', '__scene__'],
+      ['场景开场话术（12 个场景）', '__scene__'],
       ['跳过，直接给我开场招', '__skip__']
     ];
     chips.forEach(([label, val]) => {
@@ -403,8 +406,8 @@ function setInputMode(mode) {
   } else if (mode === 'battle') {
     dom.inputHint.textContent = '把对方刚回你的话，原样贴进来 →';
     dom.input.placeholder = '例如：对方回了一句「哦，那随便吧」……';
-    const chips = ['对方很冷淡 😶','对方很热情 😊','对方在反问 🤔','对方拒绝了 💔','对方生气了 😠','对方在忙 ⏰','对方道歉了 🙇','对方吃醋了 🍋','对方夸你了 ✨','对方提分手 💔','对方已读不回 🔇'];
-    const map = { '对方很冷淡 😶':'哦，随便吧','对方很热情 😊':'好呀好呀！','对方在反问 🤔':'你是什么意思？','对方拒绝了 💔':'算了吧，不合适','对方生气了 😠':'你怎么又这样','对方在忙 ⏰':'我现在在忙，晚点说','对方道歉了 🙇':'对不起，刚才是我说得不对，别生气了好不好','对方吃醋了 🍋':'刚那个女生是谁呀，我有点吃醋了','对方夸你了 ✨':'你今天真好看，眼光真好','对方提分手 💔':'我想了很久，我们还是分开吧','对方已读不回 🔇':'已读不回……最近有点累，想静一静' };
+    const chips = ['对方很冷淡','对方很热情','对方在反问','对方拒绝了','对方生气了','对方在忙','对方道歉了','对方吃醋了','对方夸你了','对方提分手','对方已读不回'];
+    const map = { '对方很冷淡':'哦，随便吧','对方很热情':'好呀好呀！','对方在反问':'你是什么意思？','对方拒绝了':'算了吧，不合适','对方生气了':'你怎么又这样','对方在忙':'我现在在忙，晚点说','对方道歉了':'对不起，刚才是我说得不对，别生气了好不好','对方吃醋了':'刚那个女生是谁呀，我有点吃醋了','对方夸你了':'你今天真好看，眼光真好','对方提分手':'我想了很久，我们还是分开吧','对方已读不回':'已读不回……最近有点累，想静一静' };
     chips.forEach(c => {
       const b = document.createElement('button');
       b.className = 'quick-chip'; b.textContent = c;
@@ -425,7 +428,7 @@ function addTyping() {
   const row = document.createElement('div');
   row.className = 'msg mentor typing-row';
   row.innerHTML = `
-    <div class="msg-avatar">${p.emoji}</div>
+    <div class="msg-avatar persona-glyph--${state.persona}">${uiIcon(PERSONA_ICONS[state.persona] || 'fan')}</div>
     <div class="msg-content">
       <div class="msg-label">${p.name}</div>
       <div class="bubble typing"><span></span><span></span><span></span><em>正在想怎么回你…</em></div>
@@ -594,7 +597,7 @@ function intentBadge(det, delta) {
   const cls = delta > 0 ? 'up' : (delta < 0 ? 'down' : 'flat');
   const dots = '●'.repeat(det.intensity) + '○'.repeat(3 - det.intensity);
   return `<div class="intent-row">
-    <span class="intent-chip">${det.emoji} ${det.label}</span>
+    <span class="intent-chip">${det.label}</span>
     <span class="intent-meter">强度 <i>${dots}</i></span>
     <span class="intent-delta ${cls}">军师值 ${sign}</span>
   </div>`;
@@ -704,9 +707,9 @@ function simulateReply() {
   const key = keys[Math.floor(Math.random() * keys.length)];
   const pool = SIMULATED_REPLIES[key];
   const text = pool[Math.floor(Math.random() * pool.length)];
-  addSystem('🎭 情景模拟 · 随机生成了一条对方的回复');
+  addSystem('情景模拟 · 随机生成了一条对方的回复');
   dom.input.value = text;
-  toast(`🎭 模拟对方：${text}`);
+  toast(`模拟对方：${text}`);
   sendMessage();
 }
 
@@ -720,11 +723,11 @@ function updateSidebar() {
   dom.scoreNum.textContent = state.score;
   dom.scoreBarFill.style.width = Math.min(state.score / 2, 100) + '%';
   const t = currentTitle();
-  dom.titleBadge.textContent = `${t.emoji} ${t.title}`;
+  dom.titleBadge.innerHTML = `${uiIcon('spark')}<span>${t.title}</span>`;
   dom.favCount.textContent = state.favorites.length;
   dom.historyCount.textContent = state.history.length;
   if (dom.comboLine) {
-    dom.comboLine.textContent = (state.combo >= 2) ? `🔥 连击 ×${state.combo} · 对方态度在升温` : '';
+    dom.comboLine.innerHTML = (state.combo >= 2) ? `${uiIcon('flame')}<span>连击 ×${state.combo} · 对方态度在升温</span>` : '';
   }
 
   const steps = { stage: 0, tactic: 1, context: 2, 'opening-wait': 2, battle: 2, done: 3 };
@@ -738,7 +741,12 @@ function updateSidebar() {
 }
 function renderPersona() {
   const p = PERSONAS[state.persona];
-  dom.mentorAvatar.textContent = p.emoji;
+  dom.mentorAvatar.className = 'mentor-avatar persona-glyph--' + state.persona;
+  dom.mentorAvatar.innerHTML = uiIcon(PERSONA_ICONS[state.persona] || 'fan');
+  if (dom.personaSelectIco) {
+    dom.personaSelectIco.className = 'persona-select-ico persona-glyph--' + state.persona;
+    dom.personaSelectIco.innerHTML = uiIcon(PERSONA_ICONS[state.persona] || 'fan');
+  }
   dom.mentorName.textContent = p.name;
   dom.mentorTag.textContent = p.tag;
   dom.personaSelect.value = state.persona;
@@ -747,7 +755,7 @@ function switchPersona(id) {
   state.persona = id;
   renderPersona();
   const p = PERSONAS[id];
-  addSystem(`军师已切换为 ${p.emoji} ${p.name}`);
+  addSystem(`军师已切换为 ${p.name}`);
   addMentor(`${p.switchLine || p.hello}`);
   toast(`已切换到 ${p.name}`);
 }
@@ -767,20 +775,20 @@ function generateReport() {
 
   const html = `
     <div class="report-hero">
-      <div class="r-emoji">${titleObj.emoji}</div>
+      <div class="r-emoji">${uiIcon('award')}</div>
       <div class="r-title">${titleObj.title} · 本局战报</div>
-      <div class="r-sub">军师 ${p.emoji} ${p.name} · 军师AI 恋爱闯关 · ${new Date().toLocaleString('zh-CN')}</div>
+      <div class="r-sub">军师 ${p.name} · 军师AI 恋爱闯关 · ${new Date().toLocaleString('zh-CN')}</div>
     </div>
     <div class="report-grid">
-      <div class="report-cell"><div class="rc-label">关系阶段</div><div class="rc-val">${s.emoji} ${s.name}</div></div>
-      <div class="report-cell"><div class="rc-label">采用打法</div><div class="rc-val">${t.emoji} ${t.name}</div></div>
+      <div class="report-cell"><div class="rc-label">关系阶段</div><div class="rc-val">${uiIcon(STAGE_ICONS[s.id] || 'leaf')} ${s.name}</div></div>
+      <div class="report-cell"><div class="rc-label">采用打法</div><div class="rc-val">${uiIcon(TACTIC_ICONS[t.id] || 'crown')} ${t.name}</div></div>
       <div class="report-cell"><div class="rc-label">实战回合</div><div class="rc-val">${state.battleRounds} 招</div></div>
       <div class="report-cell"><div class="rc-label">军师值</div><div class="rc-val">${state.score}</div></div>
     </div>
     <div class="report-note">对方回应走势：<strong>升温 ${warm} 次</strong> · 降温 ${cool} 次 · 共 ${log.length} 回合</div>
-    <div class="report-section-title">📌 军师的临别锦囊</div>
+    <div class="report-section-title">${uiIcon('pin')} 军师的临别锦囊</div>
     <ul class="report-list">${tips.map(x=>`<li>${x}</li>`).join('')}</ul>
-    ${bestMove ? `<div class="report-section-title">💬 本局最后一招</div><div class="report-quote">${escapeHtml(bestMove.line)}</div>` : ''}
+    ${bestMove ? `<div class="report-section-title">${uiIcon('chat')} 本局最后一招</div><div class="report-quote">${escapeHtml(bestMove.line)}</div>` : ''}
     <div class="help-note" style="margin-top:16px">本局已保存到「闯关历史」。军师的所有建议都建立在真诚、尊重、健康的关系观之上——话术是帮你更好地表达，而不是替代真心。</div>
     <div style="display:flex;gap:10px;margin-top:18px">
       <button class="send-btn" style="flex:1" onclick="closeModal();startGame()">开启新的一局</button>
@@ -796,7 +804,7 @@ function generateReport() {
   });
   saveStorage();
   state.phase = 'done'; updateSidebar();
-  openModal('📋 本局诊断报告', html);
+  openModal('本局诊断报告', html);
 }
 
 /* ---------- 工具箱弹窗 ---------- */
@@ -807,31 +815,31 @@ function openTool(tool) {
         <div class="fav-item">
           <div class="fav-meta">${f.stage||''} · ${f.tactic||''}</div>
           <div class="fav-text">${escapeHtml(f.text)}</div>
-          ${f.why?`<div class="fav-meta" style="margin-top:8px">💡 ${escapeHtml(f.why)}</div>`:''}
+          ${f.why?`<div class="fav-meta" style="margin-top:8px">${escapeHtml(f.why)}</div>`:''}
         </div>`).join('')
-      : `<div class="empty-state"><span class="empty-ico">📚</span>还没有收藏的话术<br>实战关里点「☆ 收藏这句」就能存到这儿</div>`;
-    openModal('📚 话术速查本', list);
+      : `<div class="empty-state"><span class="empty-ico">${uiIcon('book')}</span>还没有收藏的话术<br>实战关里点「☆ 收藏这句」就能存到这儿</div>`;
+    openModal('话术速查本', list);
   }
   if (tool === 'history') {
     const list = state.history.length
       ? state.history.map(h => `
         <div class="hist-item">
-          <div class="hist-title">${h.stageEmoji} ${h.stage} × ${h.tacticEmoji} ${h.tactic}</div>
-          <div class="hist-detail">${h.personaEmoji || ''} ${h.persona || ''} · ${h.rounds} 招 · ${h.score} 军师值 · ${new Date(h.ts).toLocaleString('zh-CN')}</div>
+          <div class="hist-title">${h.stage} × ${h.tactic}</div>
+          <div class="hist-detail">${h.persona || ''} · ${h.rounds} 招 · ${h.score} 军师值 · ${new Date(h.ts).toLocaleString('zh-CN')}</div>
         </div>`).join('')
-      : `<div class="empty-state"><span class="empty-ico">🕐</span>还没有闯关记录<br>完成一局并生成报告后会存到这儿</div>`;
-    openModal('🕐 闯关历史', list);
+      : `<div class="empty-state"><span class="empty-ico">${uiIcon('history')}</span>还没有闯关记录<br>完成一局并生成报告后会存到这儿</div>`;
+    openModal('闯关历史', list);
   }
   if (tool === 'ai') { openAISettings(); return; }
   if (tool === 'help') {
-    openModal('❓ 使用说明', `
+    openModal('使用说明', `
       <div class="help-step"><span class="help-num">1</span><div><strong>第一关 · 选阶段</strong><p>先判断你们现在的关系处于哪个阶段，军师会据此确定解题目标。</p></div></div>
       <div class="help-step"><span class="help-num">2</span><div><strong>第二关 · 选打法</strong><p>从四种风格中选择一条路线——经济实惠、重投入、话术流或稳赢。</p></div></div>
       <div class="help-step"><span class="help-num">3</span><div><strong>实战准备 · 说说情况</strong><p>选定打法后，先输入<strong>对方最近说的原话</strong>或<strong>你们卡住的问题</strong>，军师会结合你的具体情况给第一招（也可以点「跳过」直接出招）。</p></div></div>
       <div class="help-step"><span class="help-num">4</span><div><strong>第三关 · 实战求解</strong><p>把对方的真实回复原样贴进来。军师会先解读她的意图，再给你下一招，可反复循环。</p></div></div>
       <div class="help-step"><span class="help-num">5</span><div><strong>读识别 · 攒军师值</strong><p>每次回复后，军师会显示「识别到的态度 + 强度」；对方回应越积极军师值涨得越多，冷淡或生气会倒扣，连续升温还有连击加成。</p></div></div>
-      <div class="help-step"><span class="help-num">6</span><div><strong>换人设 / 接入大模型 / 收尾</strong><p>右上角可切换军师：老军师偏分析、甜心姐偏共情、直球哥偏直接。点「大模型设置」填 API Key 后，军师由大模型生成，更自然、更贴合实际；不填则用本地规则引擎。满意后点「📋 生成报告」收尾。</p></div></div>
-      <div class="help-note">💡 小技巧：不想打字时点「🎭 情景模拟」会直接模拟一条对方回复并送出；输入框下也有快捷标签，一键填入常见回复。</div>
+      <div class="help-step"><span class="help-num">6</span><div><strong>换人设 / 接入大模型 / 收尾</strong><p>右上角可切换军师：老军师偏分析、甜心姐偏共情、直球哥偏直接。点「大模型设置」填 API Key 后，军师由大模型生成，更自然、更贴合实际；不填则用本地规则引擎。满意后点「生成报告」收尾。</p></div></div>
+      <div class="help-note">小技巧：不想打字时点「情景模拟」会直接模拟一条对方回复并送出；输入框下也有快捷标签，一键填入常见回复。</div>
       <div class="help-note" style="background:#f5f5f5;border-color:#ddd;color:var(--ink-muted)">本原型为纯前端演示版：接入大模型后由模型实时生成；未配置或调用失败时回退到内置规则语料库 + 加权意图识别。所有数据（含 API Key）只保存在你的浏览器本地。</div>
     `);
   }
@@ -841,11 +849,11 @@ function openTool(tool) {
 function updateAIStatus() {
   if (!dom.aiChip) return;
   if (aiEnabled()) {
-    dom.aiChip.textContent = '🤖 AI 已接入';
+    if (dom.aiChipText) dom.aiChipText.textContent = 'AI 已接入';
     dom.aiChip.classList.add('on');
     dom.aiChip.title = '大模型模式 · 点击修改设置';
   } else {
-    dom.aiChip.textContent = '⚙️ 本地模式';
+    if (dom.aiChipText) dom.aiChipText.textContent = '本地模式';
     dom.aiChip.classList.remove('on');
     dom.aiChip.title = '本地规则引擎 · 点击接入大模型';
   }
@@ -870,7 +878,7 @@ function openAISettings() {
         <input id="aiModel" value="${escapeHtml(modelVal)}" placeholder="deepseek-chat" spellcheck="false"></div>
       <div class="ai-field"><label>API Key</label>
         <input id="aiKey" type="password" value="${escapeHtml(cfg.apiKey || '')}" placeholder="sk-..." spellcheck="false"></div>
-      <div class="ai-note">🔐 Key 只保存在你当前浏览器的 localStorage，不会发往本原型以外的地方；用于课程演示。若公开部署，请改为后端代理转发。<br>部分服务商可能限制浏览器跨域（CORS），若测试报网络错误，可换服务商或填写支持 CORS 的中转地址。</div>
+      <div class="ai-note">Key 只保存在你当前浏览器的 localStorage，不会发往本原型以外的地方；用于课程演示。若公开部署，请改为后端代理转发。<br>部分服务商可能限制浏览器跨域（CORS），若测试报网络错误，可换服务商或填写支持 CORS 的中转地址。</div>
       <div class="ai-actions">
         <button class="send-btn" id="aiSaveBtn">保存并启用</button>
         <button class="header-btn" id="aiTestBtn">测试连接</button>
@@ -878,7 +886,7 @@ function openAISettings() {
       </div>
       <div class="ai-result" id="aiResult"></div>
     </div>`;
-  openModal('🤖 大模型设置', html);
+  openModal('大模型设置', html);
 
   const q = (sel) => dom.modalBody.querySelector(sel);
   const providerSel = q('#aiProvider');
@@ -906,7 +914,7 @@ function openAISettings() {
     updateAIStatus();
     const ok = !!cfgNew.apiKey;
     setAIResult(ok ? '已保存并启用大模型。下一招开始由大模型生成。' : '已保存，但未填 API Key，仍使用本地规则引擎。', ok ? 'up' : 'flat');
-    toast(ok ? '🤖 大模型已启用' : '配置已保存（未填 Key）');
+    toast(ok ? '大模型已启用' : '配置已保存（未填 Key）');
   });
 
   q('#aiClearBtn').addEventListener('click', () => {
@@ -928,9 +936,9 @@ function openAISettings() {
     setAIResult('正在测试连接…', 'flat');
     try {
       const out = await callAIWith(cfgTest, [{ role: 'user', content: '只回复两个字：在的' }], 20000);
-      setAIResult('✅ 连接成功：' + String(out).replace(/\s+/g, ' ').slice(0, 40), 'up');
+      setAIResult('连接成功：' + String(out).replace(/\s+/g, ' ').slice(0, 40), 'up');
     } catch (e) {
-      setAIResult('❌ 连接失败：' + shortErr(e), 'down');
+      setAIResult('连接失败：' + shortErr(e), 'down');
     } finally { btn.disabled = false; }
   });
 }

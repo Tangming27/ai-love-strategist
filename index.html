@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>军师AI · 恋爱闯关</title>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <div class="app-shell">
@@ -12,7 +12,7 @@
   <!-- ============ 侧边栏 ============ -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="brand-icon">🎩</div>
+      <div class="brand-icon" data-icon="fan"></div>
       <div class="brand-text">
         <strong>军师AI</strong>
         <span>恋爱闯关 · 解题助手</span>
@@ -51,16 +51,16 @@
 
       <div class="nav-label">工具箱</div>
       <button class="tool-btn" data-tool="favorites">
-        <span class="tool-ico">📚</span> 话术速查本 <span class="tool-badge" id="favCount">0</span>
+        <span class="tool-ico" data-icon="book"></span> 话术速查本 <span class="tool-badge" id="favCount">0</span>
       </button>
       <button class="tool-btn" data-tool="history">
-        <span class="tool-ico">🕐</span> 闯关历史 <span class="tool-badge" id="historyCount">0</span>
+        <span class="tool-ico" data-icon="history"></span> 闯关历史 <span class="tool-badge" id="historyCount">0</span>
       </button>
       <button class="tool-btn" data-tool="ai">
-        <span class="tool-ico">🤖</span> 大模型设置
+        <span class="tool-ico" data-icon="spark"></span> 大模型设置
       </button>
       <button class="tool-btn" data-tool="help">
-        <span class="tool-ico">❓</span> 使用说明
+        <span class="tool-ico" data-icon="help"></span> 使用说明
       </button>
     </nav>
 
@@ -71,7 +71,7 @@
   <main class="main">
     <header class="chat-header">
       <div class="mentor-info">
-        <div class="mentor-avatar" id="mentorAvatar">🎩</div>
+        <div class="mentor-avatar" id="mentorAvatar" data-icon="fan"></div>
         <div class="mentor-meta">
           <div class="mentor-name" id="mentorName">老军师</div>
           <div class="mentor-tag" id="mentorTag">稳重可靠 · 毒舌但靠谱</div>
@@ -80,15 +80,18 @@
       <div class="header-actions">
         <label class="persona-label">
           军师人设
-          <select id="personaSelect">
-            <option value="general">🎩 老军师</option>
-            <option value="sweetie">💕 甜心姐</option>
-            <option value="blunt">⚡ 直球哥</option>
-          </select>
+          <span class="persona-select-wrap">
+            <span class="persona-select-ico" id="personaSelectIco" aria-hidden="true"></span>
+            <select id="personaSelect">
+              <option value="general">老军师</option>
+              <option value="sweetie">甜心姐</option>
+              <option value="blunt">直球哥</option>
+            </select>
+          </span>
         </label>
-        <button class="header-btn" id="simulateBtn" title="让系统模拟对方可能的回复">🎭 情景模拟</button>
-        <button class="header-btn primary" id="reportBtn" title="结束本局并生成诊断报告">📋 生成报告</button>
-        <span class="ai-chip" id="aiChip" title="点击设置大模型">⚙️ 本地模式</span>
+        <button class="header-btn" id="simulateBtn" title="让系统模拟对方可能的回复"><span class="btn-ico" data-icon="masks"></span>情景模拟</button>
+        <button class="header-btn primary" id="reportBtn" title="结束本局并生成诊断报告"><span class="btn-ico" data-icon="report"></span>生成报告</button>
+        <span class="ai-chip" id="aiChip" title="点击设置大模型"><span class="ai-chip-dot"></span><span id="aiChipText">本地模式</span></span>
       </div>
     </header>
 
@@ -151,7 +154,8 @@
 <script src="js/voices-scenes.js"></script>
 <script src="js/voices-more.js"></script>
 <script src="js/ai.js"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/icons.js?v=1"></script>
+<script src="js/app.js?v=3"></script>
 <script src="js/advisor-gallery.js?v=5"></script>
 </body>
 </html>
